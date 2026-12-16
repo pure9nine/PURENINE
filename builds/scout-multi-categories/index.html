@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scout — Multi Categories</title>
+<style>
+  @font-face{font-family:"Libre Franklin";font-style:normal;font-weight:400;font-display:block;
+    src:url("fonts/LibreFranklin-Regular.ttf") format("truetype");}
+  @font-face{font-family:"Libre Franklin";font-style:normal;font-weight:500;font-display:block;
+    src:url("fonts/LibreFranklin-Medium.ttf") format("truetype");}
+  @font-face{font-family:"Libre Franklin";font-style:normal;font-weight:600;font-display:block;
+    src:url("fonts/LibreFranklin-SemiBold.ttf") format("truetype");}
+  @font-face{font-family:"Libre Franklin";font-style:normal;font-weight:700;font-display:block;
+    src:url("fonts/LibreFranklin-Bold.ttf") format("truetype");}
+
+  :root{
+    --neutral-black:#282828;
+    --neutral-dark:#7e7e7e;
+    --neutral-darker:#535353;
+    --red-primary:#fd5a50;
+    --primary-foreground:#fafafa;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  html,body{
+    height:100%;
+    background:#0f1720;
+    font-family:"Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body{display:grid;place-items:center;overflow:auto;}
+
+  /* ── artboard: Scout - Multi Categories ALT ───────────────────────────
+     Fixed 393 × 850. Not responsive by design — it never scales or reflows;
+     a smaller window scrolls instead. */
+  .screen{
+    position:relative;
+    width:393px;min-width:393px;
+    height:850px;min-height:850px;
+    background:#e8edf2;
+    overflow:hidden;
+    user-select:none;-webkit-user-select:none;
+  }
+
+  .layer{position:absolute;pointer-events:none;}
+
+  /* ── scenery ──────────────────────────────────────────────────────── */
+  .bg{left:-3px;top:0;width:400px;height:945px;}
+  .bg img{display:block;width:100%;height:100%;}
+
+  /* Rebuilt from the iceberg group's own children so the area above the ice
+     stays transparent and the background gradient shows through. */
+  .iceberg{left:-1px;top:598px;width:393px;height:292px;}
+  .iceberg > *{position:absolute;display:block;will-change:transform;}
+  /* Rock the berg about its waterline, not its centre, or it slides
+     instead of rolling. */
+  #scoutBerg{transform-origin:50% 88%;}
+
+  /* ── status bar ───────────────────────────────────────────────────── */
+  .status{
+    position:absolute;left:0;top:0;width:393px;
+    display:flex;align-items:center;justify-content:center;gap:154px;
+    padding:21px 16px 19px;
+  }
+  .status .time{
+    flex:1 0 0;min-width:0;height:22px;padding-top:2px;
+    display:flex;align-items:center;justify-content:center;
+    font:590 17px/22px -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;
+    color:#000;white-space:nowrap;
+  }
+  .status .levels{
+    flex:1 0 0;min-width:0;height:22px;padding-top:1px;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .status .levels img{display:block;}
+
+  /* ── navbar ───────────────────────────────────────────────────────── */
+  .navbar{
+    position:absolute;left:16px;top:62px;width:361px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .navbar .logo{display:block;width:63px;height:24px;flex-shrink:0;}
+  .navbar .actions{
+    flex:1 0 0;min-width:0;
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  }
+  .glass{
+    background:rgba(255,255,255,.2);
+    border:1px solid rgba(255,255,255,.6);
+    border-radius:12px;
+    box-shadow:0 1px 16px rgba(0,0,0,.05);
+  }
+  .icon-btn{
+    width:40px;height:40px;padding:12px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  /* Each icon SVG is exported with a stroke bleed around its nominal box, so
+     the <img> is a couple of px larger than the frame it sits in and is
+     placed by px rather than stretched to fit. flex-shrink:0 matters too:
+     the button's 12px padding leaves a 14px content box, and without it the
+     frame collapses and the icon is squashed and off-centre. */
+  .icon24{position:relative;width:24px;height:24px;flex-shrink:0;}
+  .icon28{position:relative;width:28px;height:28px;flex-shrink:0;}
+  .icon22{position:relative;width:22px;height:22px;flex-shrink:0;}
+  .icon24 > img,.icon28 > img,.icon22 > img{position:absolute;display:block;max-width:none;}
+  .badge{
+    position:absolute;left:17px;top:-14px;
+    height:20px;min-width:20px;padding:0 4px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--red-primary);
+    border:1px solid transparent;border-radius:9999px;
+    font:600 12px/16px -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;
+    color:var(--primary-foreground);white-space:nowrap;
+  }
+
+  /* ── the wheel ────────────────────────────────────────────────────────
+     The whole band is the scrub surface, so a drag anywhere across the
+     artwork turns the dial. Items are inert to pointers — the container
+     alone handles input, which keeps the hit area stable while cards move. */
+  .wheel{
+    position:absolute;left:0;top:96px;width:393px;height:236px;
+    touch-action:none;cursor:grab;
+  }
+  .wheel.dragging{cursor:grabbing;}
+  .wheel-item{
+    position:absolute;left:195.5px;top:94px;
+    width:160px;height:160px;margin:-80px 0 0 -80px;
+    pointer-events:none;will-change:transform,opacity;
+  }
+  .wheel-card{
+    position:relative;width:100%;height:100%;
+    overflow:hidden;background:#e9eeef;
+    border-style:solid;
+  }
+  .wheel-card img{
+    position:absolute;left:0;top:0;width:100%;height:106.25%;
+    object-fit:cover;display:block;
+  }
+  /* the lavender wash that pushes the off-centre cards back */
+  .wheel-veil{position:absolute;inset:0;background:#d0d6ee;}
+
+  /* ── title block ──────────────────────────────────────────────────── */
+  .main-copy{
+    position:absolute;left:69px;top:286px;width:254px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    text-align:center;pointer-events:none;
+  }
+  .main-copy h1{
+    font:700 20px/1 "Libre Franklin",sans-serif;
+    color:var(--neutral-black);white-space:nowrap;
+  }
+  .main-copy p{
+    font:400 14px/1 "Libre Franklin",sans-serif;
+    color:var(--neutral-dark);white-space:nowrap;
+  }
+
+  /* ── product row ──────────────────────────────────────────────────── */
+  .products{
+    position:absolute;left:16px;top:352px;width:376px;height:160px;
+    display:flex;align-items:flex-start;gap:8px;
+    overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .products::-webkit-scrollbar{display:none;}
+  .product{
+    width:104px;height:160px;flex-shrink:0;
+    display:flex;flex-direction:column;align-items:center;
+    background:#fff;border:1px solid rgba(255,255,255,.5);
+    border-radius:8px;overflow:hidden;
+    box-shadow:0 1px 16px rgba(0,0,0,.05);
+    will-change:transform,opacity;
+  }
+  .product .shot{position:relative;width:104px;height:104px;flex-shrink:0;overflow:hidden;}
+  .product .shot img{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .product .shot img.contain{object-fit:contain;padding:10px;}
+  .product .rank{
+    position:absolute;left:0;top:0;
+    height:20px;min-width:20px;padding:0 4px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.5);border:1px solid transparent;
+    font:600 12px/16px -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;
+    color:#000;white-space:nowrap;
+  }
+  .product .rank .hash{font-size:8px;}
+  .product .meta{width:100%;padding:8px;}
+  .product .name{
+    font:600 11px/1.5 "Libre Franklin",sans-serif;
+    color:#a0a0a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .product .price{
+    font:700 13px/1.5 "Libre Franklin",sans-serif;
+    color:var(--neutral-black);height:23px;
+  }
+
+  /* ── browse pill ──────────────────────────────────────────────────── */
+  .browse{
+    position:absolute;left:50%;top:528px;transform:translateX(-50%);
+    height:40px;padding:12px;
+    display:flex;align-items:center;gap:10px;
+    background:rgba(255,255,255,.2);
+    border:1px solid rgba(255,255,255,.6);
+    border-radius:62px;
+    box-shadow:0 1px 16px rgba(0,0,0,.05);
+    white-space:nowrap;cursor:pointer;
+  }
+  .browse span{
+    font:700 14px/1.2 "Libre Franklin",sans-serif;
+    color:var(--neutral-darker);
+  }
+
+  /* ── nav (closed) ─────────────────────────────────────────────────── */
+  .nav-closed{
+    position:absolute;left:16px;top:634px;width:60px;
+    display:flex;flex-direction:column;align-items:flex-start;gap:16px;
+  }
+  .nav-btn{
+    width:60px;height:60px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.7);
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 1px 16px rgba(0,0,0,.05);
+  }
+  .nav-btn.a{border-radius:30px;}
+  .nav-btn.b{border-radius:72px;}
+</style>
+</head>
+<body>
+
+<div class="screen" id="screen">
+
+  <div class="layer bg" id="bgLayer"><img src="assets/background@3x.png" alt=""></div>
+
+  <!-- The water bands are drawn 20px wider than the frame, centred, so they
+       can drift sideways without opening a gap at either edge. -->
+  <div class="layer iceberg" id="icebergLayer">
+    <img id="iceFar"    src="assets/ice-v2.svg"  style="left:-9.934px;top:190.111px;width:413px;height:46px;" alt="">
+    <img id="iceCrest"  src="assets/ice-v5.svg"  style="left:-8.867px;top:171.947px;width:413px;height:30.5093px;" alt="">
+    <img id="scoutBerg" src="assets/scout-clean@3x.png" style="left:102.066px;top:0.556px;width:188.6px;height:231.444px;" alt="">
+    <img id="iceNear"   src="assets/ice-v10.svg" style="left:-9.934px;top:205.111px;width:413px;height:44px;" alt="">
+    <img id="iceFront"  src="assets/ice-v11.svg" style="left:-10.066px;top:232px;width:413px;height:20px;" alt="">
+    <div id="iceBase" style="left:-10px;top:252px;width:413px;height:52px;background:#cddcec;"></div>
+  </div>
+
+  <div class="status">
+    <div class="time">9:41</div>
+    <div class="levels">
+      <img src="assets/status-cellular.svg" width="19.2" height="12.226" alt="">
+      <img src="assets/status-wifi.svg" width="17.142" height="12.328" alt="">
+      <img src="assets/status-battery.svg" width="27.328" height="13" alt="">
+    </div>
+  </div>
+
+  <div class="navbar">
+    <img class="logo" src="assets/logo-scout.svg" alt="Scout">
+    <div class="actions">
+      <div class="glass icon-btn">
+        <div class="icon24">
+          <img src="assets/icon-bell.svg" style="left:0;top:0;width:24px;height:24px;" alt="">
+          <span class="badge">4</span>
+        </div>
+      </div>
+      <div class="glass icon-btn">
+        <div class="icon24">
+          <img src="assets/icon-cart.svg" style="left:0;top:0;width:24px;height:24px;" alt="">
+          <span class="badge">1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- wheel items are generated from CATEGORIES -->
+  <div class="wheel" id="wheel" tabindex="0" aria-label="Category dial"></div>
+
+  <div class="main-copy" id="mainCopy">
+    <h1 id="catTitle">Camping Tents</h1>
+    <p id="catSubtitle">Tom, here is what I found for &ldquo;camping&rdquo;</p>
+  </div>
+
+  <div class="products" id="products"></div>
+
+  <div class="browse">
+    <div class="icon22">
+      <img src="assets/icon-search.svg" style="left:0;top:0;width:22px;height:22px;" alt="">
+    </div>
+    <span>Browse all results</span>
+  </div>
+
+  <div class="nav-closed">
+    <div class="nav-btn a">
+      <div class="icon28" style="height:17px;">
+        <img src="assets/isolation-mode.svg" style="left:0;top:-0.5px;width:28px;height:18px;" alt="">
+      </div>
+    </div>
+    <div class="nav-btn b">
+      <div class="icon28">
+        <img src="assets/mic-off.svg" style="left:2.25px;top:2.25px;width:23.5px;height:23.5px;" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TAU = Math.PI * 2;
+
+  /* The ambient motion — the swell, the scenery drift — cycles over LOOP
+     seconds, every harmonic period being LOOP / integer so it never visibly
+     repeats within a cycle and never drifts out of phase.
+
+     The entrances are one-shot and sit outside that cycle: everything arrives
+     in the first few seconds and then stays put. Nothing fades out, so the
+     page only replays on a reload. */
+  var LOOP = 30;
+
+  /* ── content ──────────────────────────────────────────────────────────
+     One entry per detent on the dial. `pos` is a continuous index into this
+     list, so adding a category needs nothing but another entry here.
+
+     Every shot is a square studio render with its backdrop already baked in,
+     so no cropping is needed — `bg` just repeats that backdrop colour so the
+     tile shows the right colour while the image is still decoding, and so a
+     sub-pixel rounding gap at the edge never flashes grey.
+
+     `pos` (object-position) and `fit: "contain"` are still honoured by
+     paint(), for any image that is not a full-bleed square. */
+  var TEAL = "#a9dddd", ORANGE = "#f3a95c", OLIVE = "#b8bc8e",
+      SAND = "#e8d9c3", SKY = "#c7dcea";
+
+  var CATEGORIES = [
+    {
+      title: "Sleeping Bags",
+      hero: { src: "assets/hero-sleeping.png", bg: ORANGE },
+      products: [
+        { name: "Cosmic 20°",    price: "$139.00", src: "assets/p-sleep-1.png", bg: TEAL },
+        { name: "Trailhead 30°", price: "$99.00",  src: "assets/p-sleep-2.png", bg: OLIVE },
+        { name: "Nomad Down",    price: "$215.00", src: "assets/p-sleep-3.png", bg: SKY },
+        { name: "Basecamp XL",   price: "$174.00", src: "assets/p-sleep-4.png", bg: SAND }
+      ]
+    },
+    {
+      title: "Backpacks",
+      hero: { src: "assets/hero-backpacks.png", bg: OLIVE },
+      products: [
+        { name: "Ridgeline 45", price: "$189.00", src: "assets/p-pack-1.png", bg: ORANGE },
+        { name: "Traverse 30",  price: "$145.00", src: "assets/p-pack-2.png", bg: TEAL },
+        { name: "Summit Pro",   price: "$229.00", src: "assets/p-pack-3.png", bg: SAND },
+        { name: "Daypack 18",   price: "$78.00",  src: "assets/p-pack-4.png", bg: OLIVE }
+      ]
+    },
+    {
+      title: "Camping Tents",
+      hero: { src: "assets/hero-tents.png", bg: TEAL },
+      products: [
+        { name: "Kelty Day Dreamer", price: "$175.00", src: "assets/p-tent-1.png", bg: OLIVE },
+        { name: "Trailmate",         price: "$120.00", src: "assets/p-tent-2.png", bg: SAND },
+        { name: "Camper V3",         price: "$64.99",  src: "assets/p-tent-3.png", bg: TEAL },
+        { name: "Woodland",          price: "$90.00",  src: "assets/p-tent-4.png", bg: ORANGE }
+      ]
+    },
+    {
+      title: "Camp Cookware",
+      hero: { src: "assets/hero-cookware.png", bg: SAND },
+      products: [
+        { name: "Camp Chef 2X",  price: "$249.00", src: "assets/p-cook-1.png", bg: SKY },
+        { name: "Mess Kit Pro",  price: "$59.00",  src: "assets/p-cook-2.png", bg: ORANGE },
+        { name: "Firebox Grill", price: "$132.00", src: "assets/p-cook-3.png", bg: TEAL },
+        { name: "Trail Pot Set", price: "$44.00",  src: "assets/p-cook-4.png", bg: OLIVE }
+      ]
+    },
+    {
+      title: "Hiking Boots",
+      hero: { src: "assets/hero-boots.png", bg: SKY },
+      products: [
+        { name: "Cascade GTX",  price: "$210.00", src: "assets/p-boot-1.png", bg: SAND },
+        { name: "Ridge Runner", price: "$165.00", src: "assets/p-boot-2.png", bg: TEAL },
+        { name: "Alpine Mid",   price: "$188.00", src: "assets/p-boot-3.png", bg: ORANGE },
+        { name: "Trail Glove",  price: "$96.00",  src: "assets/p-boot-4.png", bg: OLIVE }
+      ]
+    }
+  ];
+
+  var START_INDEX = 2;   // Camping Tents, as composed in Figma
+  var N = CATEGORIES.length;
+
+  /* ── wheel geometry ───────────────────────────────────────────────────
+     Fitted to the five card positions in the Figma layout. Laying them on an
+     arc rather than hardcoding the five transforms is what lets the cards
+     hold the composition at any position between detents.
+
+     x = R·sin θ compresses the spacing toward the rim, which is what reads as
+     a wheel turning away rather than a strip sliding sideways. */
+  var STEP = 28.66 * Math.PI / 180;   // angle between adjacent cards
+  var RADIUS_X = 194.9;
+  var RADIUS_Y = 41.3;                // how far the arc dips at the edges
+  var SCALE_STEP = 0.8;               // size ratio between neighbours
+  var TILT = 5.9;                     // degrees of roll per slot
+
+  var CARD = 160;                     // card size at the centre
+  var PX_PER_SLOT = 93.5;             // drag distance worth one detent
+
+  /* border narrows and cools as a card leaves the centre */
+  var EDGE = [
+    { w: 4, c: [241, 246, 254] },     // centre  #f1f6fe
+    { w: 2, c: [216, 225, 244] },     // neighbour #d8e1f4
+    { w: 2, c: [255, 255, 255] }      // rim     #ffffff
+  ];
+
+  /* ── the sea ──────────────────────────────────────────────────────────
+     Every band below the horizon rides the same swell but at its own phase
+     and amplitude, so the surface undulates instead of sliding as one slab.
+     Nearer bands move more. Periods are LOOP/n. */
+  var SEA = [
+    { id: "iceFar",   base: "",                y: [[1.6, 7.5, 0.10], [0.7, 3.75, 0.62]], x: [[2.4, 15, 0.30]] },
+    { id: "iceCrest", base: "rotate(1.69deg)", y: [[2.1, 6, 0.45], [0.9, 3.75, 0.05]],   x: [[3.0, 15, 0.72]] },
+    { id: "iceNear",  base: "",                y: [[2.7, 5, 0.80], [1.0, 3, 0.35]],      x: [[3.6, 10, 0.18]] },
+    { id: "iceFront", base: "scaleX(-1)",      y: [[3.3, 3.75, 0.20], [1.3, 6, 0.68]],   x: [[4.2, 10, 0.55]] },
+    /* rides exactly with iceFront so the seam between them never opens; it is
+       a flat block, so horizontal motion would not show anyway */
+    { id: "iceBase",  base: "",                y: [[3.3, 3.75, 0.20], [1.3, 6, 0.68]],   x: [] }
+  ];
+
+  /* Scout and his floe. The roll trails the heave by a quarter period — a
+     float tips *after* it rises, and that lag is most of what sells it. */
+  var BERG = {
+    heave: [[3.4, 3.75, 0.00], [1.2, 5, 0.40]],
+    roll:  [[0.55, 3.75, 0.25], [0.20, 6, 0.70]],
+    sway:  [[1.8, 7.5, 0.15]]
+  };
+
+  /* The scenery drifts a hair so the wheel reads as sitting in front of it. */
+  var SCENERY_X = -2.2;
+  var SCENERY_Y = -1.4;
+  var DRIFT_X = [[0.72, LOOP, 0.00], [0.28, LOOP / 2, 0.37]];
+  var DRIFT_Y = [[0.68, LOOP, 0.26], [0.32, LOOP / 3, 0.61]];
+
+  /* ── entrances ────────────────────────────────────────────────────── */
+  var WHEEL_IN = 0.25, WHEEL_IN_DUR = 0.62, WHEEL_STAGGER = 0.09;
+  var COPY_IN = 0.75, COPY_IN_DUR = 0.5;
+
+  /* ── helpers ──────────────────────────────────────────────────────── */
+  function wave(parts, t) {
+    var v = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      v += p[0] * Math.sin(TAU * (t / p[1] + p[2]));
+    }
+    return v;
+  }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function smoothstep(p) { return p * p * (3 - 2 * p); }
+  function easeOutBack(p, overshoot) {
+    var q = p - 1;
+    return q * q * ((overshoot + 1) * q + overshoot) + 1;
+  }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+
+  /* Blend across the three edge stops by distance from centre. */
+  function edgeAt(d) {
+    var i = d <= 1 ? 0 : 1;
+    var p = clamp01(d - i);
+    var a = EDGE[i], b = EDGE[i + 1];
+    return {
+      w: lerp(a.w, b.w, p),
+      c: "rgb(" + Math.round(lerp(a.c[0], b.c[0], p)) + "," +
+                  Math.round(lerp(a.c[1], b.c[1], p)) + "," +
+                  Math.round(lerp(a.c[2], b.c[2], p)) + ")"
+    };
+  }
+
+  /* Signed distance from `pos` to slot `i`, wrapped to the shorter way round
+     so the dial is endless. */
+  function offset(i, pos) {
+    var d = (i - pos) % N;
+    if (d > N / 2) d -= N;
+    if (d < -N / 2) d += N;
+    return d;
+  }
+
+  /* ── build ────────────────────────────────────────────────────────── */
+  var wheelEl = document.getElementById("wheel");
+  var productsEl = document.getElementById("products");
+  var titleEl = document.getElementById("catTitle");
+  var subtitleEl = document.getElementById("catSubtitle");
+  var copyEl = document.getElementById("mainCopy");
+
+  var items = CATEGORIES.map(function (cat) {
+    var item = document.createElement("div");
+    item.className = "wheel-item";
+    var card = document.createElement("div");
+    card.className = "wheel-card";
+    var img = document.createElement("img");
+    img.src = cat.hero.src;
+    img.alt = cat.title;
+    img.style.objectPosition = cat.hero.pos || "50% 50%";
+    card.style.background = cat.hero.bg || "#e9eeef";
+    var veil = document.createElement("div");
+    veil.className = "wheel-veil";
+    card.appendChild(img);
+    card.appendChild(veil);
+    item.appendChild(card);
+    wheelEl.appendChild(item);
+    return { el: item, card: card, veil: veil };
+  });
+
+  var cards = [];
+  for (var c = 0; c < 4; c++) {
+    var el = document.createElement("div");
+    el.className = "product";
+    el.innerHTML =
+      '<div class="shot"><img alt=""><span class="rank"><span class="hash">#</span><span class="num"></span></span></div>' +
+      '<div class="meta"><div class="name"></div><div class="price"></div></div>';
+    productsEl.appendChild(el);
+    cards.push({
+      el: el,
+      shot: el.querySelector(".shot"),
+      img: el.querySelector("img"),
+      num: el.querySelector(".num"),
+      name: el.querySelector(".name"),
+      price: el.querySelector(".price")
+    });
+  }
+
+  function paint(index) {
+    var cat = CATEGORIES[index];
+    titleEl.textContent = cat.title;
+    /* a new set of results starts at #1, wherever the last row was scrolled to */
+    productsEl.scrollLeft = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var p = cat.products[i], k = cards[i];
+      k.img.src = p.src;
+      k.img.className = p.fit === "contain" ? "contain" : "";
+      k.img.style.objectPosition = p.fit === "contain" ? "50% 50%" : (p.pos || "50% 50%");
+      k.shot.style.background = p.bg || "#e9eeef";
+      k.num.textContent = String(i + 1);
+      k.name.textContent = p.name;
+      k.price.textContent = p.price;
+    }
+  }
+
+  /* ── dial state ───────────────────────────────────────────────────── */
+  var pos = START_INDEX;      // continuous position, in slots
+  var vel = 0;                // slots per frame
+  var detent = null;          // slot being sought; null until the throw is released
+  var dragging = false;
+  var dragId = null;
+  var dragFrom = 0, posFrom = 0, lastX = 0;
+  var scrubUntil = 0;         // wheel events keep the spring off briefly
+  var shown = -1;
+
+  /* Damped spring toward a detent chosen once, at release, by projecting the
+     throw forward. Choosing it once is the whole trick: re-deciding every
+     frame lets the spring's own acceleration push the projection further
+     away, which feeds back and the dial runs away instead of landing.
+     Projecting at all is what lets a hard flick carry through several
+     categories rather than snapping back to the nearest one. */
+  var SPRING = 0.14, DAMPING = 0.76, PROJECT = 5, MAX_THROW = 2.5;
+  /* Below this the throw is treated as a placement, not a flick, so easing a
+     card to the middle and letting go lands on that card instead of coasting
+     past it. */
+  var MIN_FLICK = 0.045;
+
+  function release() {
+    var throwTo = Math.abs(vel) < MIN_FLICK ? 0 : vel * PROJECT;
+    if (throwTo > MAX_THROW) throwTo = MAX_THROW;
+    if (throwTo < -MAX_THROW) throwTo = -MAX_THROW;
+    detent = Math.round(pos + throwTo);
+  }
+
+  function step() {
+    if (dragging) {
+      /* Bleed off the throw while the finger is down: a pause before letting
+         go should read as placing the dial, not flicking it. */
+      vel *= 0.86;
+      detent = null;
+      return;
+    }
+    if (performance.now() < scrubUntil) { detent = null; return; }
+    if (detent === null) release();
+
+    vel += (detent - pos) * SPRING;
+    vel *= DAMPING;
+    pos += vel;
+
+    if (Math.abs(vel) < 1e-4 && Math.abs(detent - pos) < 1e-3) {
+      pos = detent;
+      vel = 0;
+    }
+  }
+
+  wheelEl.addEventListener("pointerdown", function (e) {
+    if (dragId !== null) return;
+    dragId = e.pointerId;
+    dragging = true;
+    wheelEl.classList.add("dragging");
+    wheelEl.setPointerCapture(e.pointerId);
+    dragFrom = lastX = e.clientX;
+    posFrom = pos;
+    vel = 0;
+    detent = null;
+  });
+
+  wheelEl.addEventListener("pointermove", function (e) {
+    if (!dragging || e.pointerId !== dragId) return;
+    /* Dragging right brings the card on the left to centre, so pos falls. */
+    pos = posFrom - (e.clientX - dragFrom) / PX_PER_SLOT;
+    /* Smoothed, so the throw reflects the gesture rather than whichever
+       single move happened to land last before release. */
+    vel = vel * 0.65 - ((e.clientX - lastX) / PX_PER_SLOT) * 0.35;
+    lastX = e.clientX;
+  });
+
+  function endDrag(e) {
+    if (!dragging || (e && e.pointerId !== dragId)) return;
+    dragging = false;
+    dragId = null;
+    wheelEl.classList.remove("dragging");
+    release();
+  }
+  wheelEl.addEventListener("pointerup", endDrag);
+  wheelEl.addEventListener("pointercancel", endDrag);
+
+  /* Trackpads report horizontal deltas; mouse wheels only vertical, so take
+     whichever axis moved further. Position is driven directly, the same as a
+     drag, and the spring is held off until the gesture goes quiet — otherwise
+     it fights each event as it arrives. */
+  wheelEl.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    var slots = d / PX_PER_SLOT * 0.5;
+    pos += slots;
+    vel = vel * 0.6 + slots * 0.4;
+    scrubUntil = performance.now() + 90;
+  }, { passive: false });
+
+  wheelEl.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    vel = 0;
+    detent = Math.round(pos) + (e.key === "ArrowLeft" ? -1 : 1);
+    scrubUntil = 0;
+  });
+
+  /* ── draw ─────────────────────────────────────────────────────────── */
+  var bgLayer = document.getElementById("bgLayer");
+  var icebergLayer = document.getElementById("icebergLayer");
+  var bergEl = document.getElementById("scoutBerg");
+
+  var sea = [];
+  for (var j = 0; j < SEA.length; j++) {
+    var band = SEA[j];
+    var bandEl = document.getElementById(band.id);
+    if (bandEl) sea.push({ el: bandEl, base: band.base, x: band.x, y: band.y });
+  }
+
+  function drawSea(t) {
+    for (var i = 0; i < sea.length; i++) {
+      var s = sea[i];
+      s.el.style.transform =
+        "translate3d(" + wave(s.x, t).toFixed(3) + "px," + wave(s.y, t).toFixed(3) + "px,0) " + s.base;
+    }
+    bergEl.style.transform =
+      "translate3d(" + wave(BERG.sway, t).toFixed(3) + "px," + wave(BERG.heave, t).toFixed(3) +
+      "px,0) rotate(" + wave(BERG.roll, t).toFixed(3) + "deg)";
+  }
+
+  function drawWheel(t) {
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var u = offset(i, pos);
+      var d = Math.abs(u);
+      var a = u * STEP;
+
+      var x = RADIUS_X * Math.sin(a);
+      var y = RADIUS_Y * (1 - Math.cos(a));
+      var scale = Math.pow(SCALE_STEP, d);
+
+      /* Entrance: nearer cards land first. */
+      var intro = clamp01((t - WHEEL_IN - d * WHEEL_STAGGER) / WHEEL_IN_DUR);
+      var pop = intro >= 1 ? 1 : easeOutBack(intro, 1.05);
+
+      /* Hold full strength out to the neighbours, then fall away — reaching
+         zero by the half-slot where the wrap flips a card from one rim to the
+         other, so that jump is never visible. */
+      var fade = d <= 1 ? 1 : 1 - 0.8 * smoothstep(clamp01(d - 1));
+      if (d > 2) fade *= 1 - smoothstep(clamp01((d - 2) / (N / 2 - 2)));
+
+      var edge = edgeAt(d);
+      var s = scale * lerp(0.88, 1, pop);
+
+      it.el.style.opacity = (fade * smoothstep(clamp01(intro / 0.6))).toFixed(4);
+      it.el.style.zIndex = String(1000 - Math.round(d * 100));
+      it.el.style.transform =
+        "translate3d(" + x.toFixed(3) + "px," + y.toFixed(3) + "px,0)" +
+        " scale(" + s.toFixed(4) + ")" +
+        " rotate(" + (TILT * u).toFixed(3) + "deg)";
+
+      /* Undo the card's own scale so the stroke and corner keep the weight
+         the design gives them at every size. */
+      it.card.style.borderWidth = (edge.w / s).toFixed(3) + "px";
+      it.card.style.borderColor = edge.c;
+      it.card.style.borderRadius = (16 / s).toFixed(2) + "px";
+      it.card.style.boxShadow =
+        "0 0 " + (50 / s).toFixed(1) + "px rgba(0,0,0," + (0.1 * clamp01(1 - d)).toFixed(3) + ")," +
+        "0 " + (4 / s).toFixed(1) + "px " + (20 / s).toFixed(1) + "px rgba(40,40,40,0.07)";
+      it.veil.style.opacity = (0.7 * clamp01(d)).toFixed(3);
+    }
+  }
+
+  /* Content is tied to how close the dial sits to a detent: it clears out as
+     you scrub and returns as you land. Because round() flips exactly at the
+     half-slot, where this is zero, the swap to the next category is never
+     seen. */
+  function drawContent(t) {
+    var index = ((Math.round(pos) % N) + N) % N;
+    if (index !== shown) {
+      paint(index);
+      shown = index;
+    }
+
+    var settle = 1 - clamp01(Math.abs(pos - Math.round(pos)) * 2);
+    var intro = smoothstep(clamp01((t - COPY_IN) / COPY_IN_DUR));
+
+    copyEl.style.opacity = (smoothstep(settle) * intro).toFixed(4);
+    copyEl.style.transform = "translateY(" + ((1 - settle) * 6).toFixed(2) + "px)";
+
+    for (var i = 0; i < cards.length; i++) {
+      /* A little stagger across the row, so the four cards return in sequence
+         rather than as one block. */
+      var o = smoothstep(clamp01((settle - i * 0.09) / 0.6));
+      var delayed = smoothstep(clamp01((t - COPY_IN - 0.08 - i * 0.07) / COPY_IN_DUR));
+      cards[i].el.style.opacity = (o * delayed).toFixed(4);
+      cards[i].el.style.transform =
+        "translate3d(0," + ((1 - o) * 10).toFixed(2) + "px,0) scale(" + lerp(0.96, 1, o).toFixed(4) + ")";
+    }
+  }
+
+  function draw(t) {
+    var cam = { x: wave(DRIFT_X, t), y: wave(DRIFT_Y, t) };
+    bgLayer.style.transform =
+      "translate3d(" + (cam.x * SCENERY_X).toFixed(3) + "px," + (cam.y * SCENERY_Y).toFixed(3) + "px,0)";
+    icebergLayer.style.transform =
+      "translate3d(" + (cam.x * SCENERY_X * 0.5).toFixed(3) + "px,0,0)";
+
+    drawSea(t);
+    step();
+    drawWheel(t);
+    drawContent(t);
+  }
+
+  paint(START_INDEX);
+  shown = START_INDEX;
+
+  /* The clock starts at page load and never resets, so the entrances play
+     once and the page only replays on a reload. */
+  var t0 = null;
+  (function frame(now) {
+    if (t0 === null) t0 = now;
+    draw((now - t0) / 1000);
+    requestAnimationFrame(frame);
+  })(performance.now());
+})();
+</script>
+</body>
+</html>

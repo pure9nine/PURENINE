@@ -1,0 +1,12 @@
+{
+  "name": "scout-multi-categories-tools",
+  "private": true,
+  "type": "module",
+  "description": "Asset prep. Only needed when re-exporting Scout from Figma — run `npm i` first, the deps are not committed.",
+  "scripts": {
+    "clean-assets": "node clean-assets.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^23.0.0"
+  }
+}

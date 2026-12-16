@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scout — Multi Categories</title>
+<style>
+  @font-face{
+    font-family:"Libre Franklin";font-style:normal;font-weight:500;font-display:block;
+    src:url("fonts/LibreFranklin-Medium.ttf") format("truetype");
+  }
+  @font-face{
+    font-family:"Libre Franklin";font-style:normal;font-weight:700;font-display:block;
+    src:url("fonts/LibreFranklin-Bold.ttf") format("truetype");
+  }
+
+  :root{
+    --neutral-black:#282828;
+    --neutral-darker:#535353;
+    --red-primary:#fd5a50;
+    --primary-foreground:#fafafa;
+    --accent:#3e4dba;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  html,body{
+    height:100%;
+    background:#0f1720;
+    font-family:"Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body{display:grid;place-items:center;overflow:auto;}
+
+  /* ── artboard: Scout - Multi Categories ───────────────────────────────
+     Fixed 393 × 852. Not responsive by design — it never scales, reflows or
+     adapts to the viewport; a smaller window scrolls instead. */
+  .screen{
+    position:relative;
+    width:393px;
+    min-width:393px;
+    height:852px;
+    min-height:852px;
+    background:#e8edf2;
+    overflow:hidden;
+  }
+
+  .layer{position:absolute;pointer-events:none;}
+
+  /* ── background + iceberg (flattened from Figma) ──────────────────── */
+  .bg{left:-3px;top:0;width:400px;height:945px;}
+  .bg img{display:block;width:100%;height:100%;}
+
+  /* Rebuilt from the iceberg group's own children so the area above the ice
+     stays transparent and the background gradient shows through. */
+  .iceberg{left:-1px;bottom:0;width:393px;height:292px;}
+  .iceberg > *{position:absolute;display:block;will-change:transform;}
+  /* Rock the berg about its waterline, not its centre, or it slides
+     instead of rolling. */
+  #scoutBerg{transform-origin:50% 88%;}
+
+  /* ── status bar ───────────────────────────────────────────────────── */
+  .status{
+    position:absolute;left:0;top:0;width:393px;
+    display:flex;align-items:center;justify-content:center;gap:154px;
+    padding:21px 16px 19px;
+  }
+  .status .time{
+    flex:1 0 0;min-width:0;height:22px;padding-top:2px;
+    display:flex;align-items:center;justify-content:center;
+    font:590 17px/22px -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;
+    color:#000;white-space:nowrap;
+  }
+  .status .levels{
+    flex:1 0 0;min-width:0;height:22px;padding-top:1px;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .status .levels img{display:block;}
+
+  /* ── header row ───────────────────────────────────────────────────── */
+  .header{
+    position:absolute;left:16px;top:62px;width:361px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .glass{
+    background:rgba(255,255,255,.2);
+    border:1px solid rgba(255,255,255,.6);
+    border-radius:12px;
+    box-shadow:0 1px 16px rgba(0,0,0,.05);
+  }
+  .switch-to-text{
+    display:flex;align-items:center;gap:10px;
+    height:40px;padding:12px;flex-shrink:0;
+  }
+  .switch-to-text .label{
+    font:700 14px/1.2 "Libre Franklin",sans-serif;
+    color:var(--neutral-darker);white-space:nowrap;
+  }
+  .header .actions{
+    flex:1 0 0;min-width:0;
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  }
+  .icon-btn{
+    width:40px;height:40px;padding:12px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  /* Each icon SVG is exported with a stroke bleed around its nominal box, so
+     the <img> is a couple of px larger than the 24/28px frame it sits in and
+     is placed by px rather than being stretched to fit. Fitting it to the
+     frame instead is what makes these read as too thin. */
+  /* flex-shrink:0 matters: the button's 12px padding leaves a 14px content
+     box, so without it the frame collapses and the icon is both squashed and
+     pushed off-centre. */
+  .icon24{position:relative;width:24px;height:24px;flex-shrink:0;}
+  .icon28{position:relative;width:28px;height:28px;flex-shrink:0;}
+  .icon24 > img,.icon28 > img{position:absolute;display:block;max-width:none;}
+  .badge{
+    position:absolute;left:17px;top:-14px;
+    height:20px;min-width:20px;padding:0 4px;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    background:var(--red-primary);
+    border:1px solid transparent;border-radius:9999px;
+    font:600 12px/16px -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;
+    color:var(--primary-foreground);white-space:nowrap;
+  }
+
+  /* ── nav (closed) ─────────────────────────────────────────────────── */
+  .nav-closed{
+    position:absolute;left:16px;top:584px;width:60px;
+    display:flex;flex-direction:column;align-items:flex-start;gap:16px;
+  }
+  .nav-btn{
+    width:60px;height:60px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.7);
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 1px 16px rgba(0,0,0,.05);
+  }
+  .nav-btn.a{border-radius:30px;}
+  .nav-btn.b{border-radius:72px;}
+
+  /* ── chat bubble ──────────────────────────────────────────────────── */
+  .bubble{
+    position:absolute;left:147px;top:480px;
+    display:flex;align-items:center;
+    padding:8px 12px;background:#fff;overflow:hidden;
+    border-radius:12px 16px 16px 1px;
+    box-shadow:0 4px 20px rgba(40,40,40,.03);
+  }
+  .bubble{
+    /* pops from the tail corner, so it reads as coming out of Scout */
+    transform-origin:0% 100%;
+    will-change:transform,opacity;
+  }
+  .bubble p{
+    width:205px;
+    font:500 13px/1.4 "Libre Franklin",sans-serif;
+    color:var(--neutral-black);
+  }
+  .bubble b{font-weight:700;color:var(--accent);}
+
+  /* ── categories ───────────────────────────────────────────────────── */
+  #categories{position:absolute;inset:0;}
+
+  .slot{
+    position:absolute;
+    display:flex;align-items:center;justify-content:center;
+    will-change:transform,opacity;
+  }
+  .rot{transform:rotate(var(--rot));}
+  .tile{
+    display:flex;flex-direction:column;align-items:center;
+    border-radius:8px;overflow:hidden;
+  }
+  .tile .thumb{position:relative;flex-shrink:0;overflow:hidden;}
+  .tile .thumb img{position:absolute;display:block;max-width:none;}
+  .tile .caption{
+    width:100%;background:#fff;padding:8px;
+    display:flex;flex-direction:column;align-items:flex-start;
+  }
+  .tile .caption p{
+    /* min-content + min-width:100% is what keeps a two-word caption from
+       widening the tile — it wraps inside 104px instead. */
+    width:min-content;min-width:100%;min-height:23px;
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    font:700 13px/1.5 "Libre Franklin",sans-serif;
+    color:var(--neutral-black);text-align:center;
+  }
+
+  .shadow-soft{filter:drop-shadow(0 4px 10px rgba(40,40,40,.03));}
+  /* Figma draws this stroke on the inside, so it must not grow the 104×143 tile. */
+  .shadow-card{box-shadow:inset 0 0 0 1px #e9eeef, 0 4px 20px rgba(40,40,40,.03);}
+  .shadow-hero{filter:drop-shadow(0 4.742px 11.854px rgba(62,77,186,.3));}
+</style>
+</head>
+<body>
+
+<div class="screen" id="screen">
+
+  <!-- background -->
+  <div class="layer bg" id="bgLayer"><img src="assets/background@3x.png" alt=""></div>
+
+  <!-- iceberg + Scout -->
+  <!-- The water bands are drawn 20px wider than the frame, centred, so they
+       can drift sideways without opening a gap at either edge. -->
+  <div class="layer iceberg" id="icebergLayer">
+    <img id="iceFar"    src="assets/ice-v2.svg"  style="left:-9.934px;top:190.111px;width:413px;height:46px;" alt="">
+    <img id="iceCrest"  src="assets/ice-v5.svg"  style="left:-8.867px;top:171.947px;width:413px;height:30.5093px;" alt="">
+    <img id="scoutBerg" src="assets/scout-clean@3x.png" style="left:102.066px;top:0.556px;width:188.6px;height:231.444px;" alt="">
+    <img id="iceNear"   src="assets/ice-v10.svg" style="left:-9.934px;top:205.111px;width:413px;height:44px;" alt="">
+    <img id="iceFront"  src="assets/ice-v11.svg" style="left:-10.066px;top:232px;width:413px;height:20px;" alt="">
+    <div id="iceBase" style="left:-10px;top:252px;width:413px;height:52px;background:#cddcec;"></div>
+  </div>
+
+  <!-- status bar -->
+  <div class="status">
+    <div class="time">9:41</div>
+    <div class="levels">
+      <img src="assets/status-cellular.svg" width="19.2" height="12.226" alt="">
+      <img src="assets/status-wifi.svg" width="17.142" height="12.328" alt="">
+      <img src="assets/status-battery.svg" width="27.328" height="13" alt="">
+    </div>
+  </div>
+
+  <!-- header -->
+  <div class="header">
+    <div class="glass switch-to-text">
+      <div class="icon24">
+        <img src="assets/icon-keyboard-a.svg" style="left:4.75px;top:11.75px;width:14.5px;height:6.5px;" alt="">
+        <img src="assets/icon-keyboard-b.svg" style="left:1px;top:2px;width:22px;height:20px;" alt="">
+      </div>
+      <span class="label">Switch to text</span>
+    </div>
+    <div class="actions">
+      <div class="glass icon-btn">
+        <div class="icon24">
+          <img src="assets/icon-bell.svg" style="left:0;top:0;width:24px;height:24px;" alt="">
+          <span class="badge">4</span>
+        </div>
+      </div>
+      <div class="glass icon-btn">
+        <div class="icon24">
+          <img src="assets/icon-cart.svg" style="left:0;top:0;width:24px;height:24px;" alt="">
+          <span class="badge">1</span>
+        </div>
+      </div>
+      <div class="glass icon-btn">
+        <div class="icon24">
+          <img src="assets/icon-gear.svg" style="left:2px;top:2px;width:20px;height:20px;" alt="">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- nav -->
+  <div class="nav-closed">
+    <div class="nav-btn a">
+      <div class="icon28" style="height:17px;">
+        <img src="assets/isolation-mode.svg" style="left:0;top:-0.5px;width:28px;height:18px;" alt="">
+      </div>
+    </div>
+    <div class="nav-btn b">
+      <div class="icon28">
+        <img src="assets/mic-off.svg" style="left:2.25px;top:2.25px;width:23.5px;height:23.5px;" alt="">
+      </div>
+    </div>
+  </div>
+
+  <!-- chat bubble -->
+  <div class="bubble">
+    <p>Ok Tom, you mention <b>camping... </b>Any of these categories you want me to&nbsp; loren ipsum?</p>
+  </div>
+
+  <!-- categories (animated) -->
+  <div id="categories">
+
+    <!-- Cookware -->
+    <div class="slot" data-key="cookware"
+         style="left:65px;top:267px;width:112.73px;height:149.217px;">
+      <div class="rot" style="--rot:-3.58deg;">
+        <div class="tile shadow-soft">
+          <div class="thumb" style="width:104px;height:104px;background:#e9e9e9;">
+            <img src="assets/cat-cookware.png" style="left:8.31%;top:7.54%;width:84.43%;height:84.43%;" alt="">
+          </div>
+          <div class="caption"><p>Cookware</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tents -->
+    <div class="slot" data-key="tents"
+         style="left:12px;top:131px;width:117.859px;height:152.737px;">
+      <div class="rot" style="--rot:-5.77deg;">
+        <div class="tile shadow-card">
+          <div class="thumb" style="width:104px;height:104px;background:#ecece0;">
+            <img src="assets/cat-tents.png" style="left:-2.1%;top:20.81%;width:93.62%;height:76.84%;" alt="">
+          </div>
+          <div class="caption"><p>Tents</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hiking Boots -->
+    <div class="slot" data-key="boots"
+         style="left:201px;top:277px;width:111.708px;height:148.504px;">
+      <div class="rot" style="--rot:3.15deg;">
+        <div class="tile shadow-card">
+          <div class="thumb" style="width:104px;height:104px;background:#e8d6d7;">
+            <img src="assets/cat-boots.png" style="left:-7.01%;top:24.77%;width:94.05%;height:77.2%;" alt="">
+          </div>
+          <div class="caption"><p>Hiking Boots</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backpacks (hero) -->
+    <div class="slot" data-key="backpacks"
+         style="left:134px;top:120px;width:125.33px;height:170.998px;">
+      <div class="rot" style="--rot:-0.69deg;">
+        <div class="tile shadow-hero">
+          <div class="thumb" style="width:123.285px;height:123.285px;background:#d7f7ee;">
+            <img src="assets/cat-backpacks.png" style="left:-0.44%;top:8.19%;width:103.48%;height:84.94%;" alt="">
+          </div>
+          <div class="caption" style="padding:9.483px;">
+            <p style="min-height:27.265px;font-size:15.41px;">Backpacks</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sleeping Bags -->
+    <div class="slot" data-key="sleeping"
+         style="left:267px;top:140px;width:122.722px;height:171.481px;">
+      <div class="rot" style="--rot:7deg;">
+        <div class="tile shadow-soft">
+          <div class="thumb" style="width:104px;height:104px;background:#dcefd7;">
+            <img src="assets/cat-sleeping.png" style="left:13.33%;top:12.54%;width:75.75%;height:75.75%;" alt="">
+          </div>
+          <div class="caption"><p style="min-height:0;">Sleeping Bags</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TAU = Math.PI * 2;
+
+  /* The ambient motion — tile float, parallax drift, the swell — cycles over
+     LOOP seconds, every harmonic period being LOOP / integer so it never
+     visibly repeats within a cycle and never drifts out of phase.
+
+     The entrances are one-shot and sit outside that cycle: everything arrives
+     in the first few seconds and then stays put. Nothing fades out, so the
+     page only replays on a reload. */
+  var LOOP = 30;
+
+  /* Per-tile motion. `depth` drives parallax (front tiles travel furthest).
+     `float` is a sum of two harmonics per axis so the drift reads as organic
+     without ever repeating visibly inside the loop. Amplitudes in px, degrees
+     for rot. Periods are LOOP/n. */
+  var TILES = {
+    backpacks: {
+      depth: 1.00, delay: 0.11,
+      x: [[3.4, LOOP,     0.10], [1.1, LOOP / 3, 0.62]],
+      y: [[6.2, LOOP,     0.55], [1.8, LOOP / 2, 0.20]],
+      r: [[0.75, LOOP,    0.32], [0.22, LOOP / 3, 0.80]]
+    },
+    sleeping: {
+      depth: 0.78, delay: 0.22,
+      x: [[3.0, LOOP,     0.48], [1.0, LOOP / 2, 0.15]],
+      y: [[5.4, LOOP,     0.05], [1.5, LOOP / 3, 0.72]],
+      r: [[0.62, LOOP,    0.70], [0.18, LOOP / 2, 0.30]]
+    },
+    cookware: {
+      depth: 0.62, delay: 0.33,
+      x: [[2.6, LOOP,     0.80], [0.9, LOOP / 3, 0.35]],
+      y: [[4.6, LOOP,     0.30], [1.3, LOOP / 2, 0.85]],
+      r: [[0.55, LOOP,    0.12], [0.16, LOOP / 3, 0.55]]
+    },
+    boots: {
+      depth: 0.55, delay: 0.44,
+      x: [[2.3, LOOP,     0.22], [0.8, LOOP / 2, 0.68]],
+      y: [[4.1, LOOP,     0.72], [1.1, LOOP / 3, 0.40]],
+      r: [[0.48, LOOP,    0.90], [0.14, LOOP / 2, 0.05]]
+    },
+    tents: {
+      depth: 0.42, delay: 0.00,
+      x: [[1.9, LOOP,     0.62], [0.7, LOOP / 3, 0.08]],
+      y: [[3.5, LOOP,     0.90], [0.9, LOOP / 2, 0.50]],
+      r: [[0.40, LOOP,    0.45], [0.12, LOOP / 3, 0.25]]
+    }
+  };
+
+  /* ── tile entrance ────────────────────────────────────────────────────
+     Each tile fades and pops into place on its own beat, left to right along
+     the top row and then the bottom, so the group assembles instead of
+     snapping in as a block. Once in, they stay — nothing here ever leaves. */
+  var TILE_IN = 1.05;
+  var TILE_IN_DUR = 0.46;
+
+  /* Parallax travel of the deepest (depth 1) tile, in px. */
+  var PARALLAX_X = 13;
+  var PARALLAX_Y = 8;
+
+  /* The scenery drifts a hair the other way so the depth reads as depth. */
+  var SCENERY_X = -2.2;
+  var SCENERY_Y = -1.4;
+
+  /* Autonomous camera drift, used when there is no pointer/tilt input. Also
+     loop-locked. */
+  var DRIFT_X = [[0.72, LOOP, 0.00], [0.28, LOOP / 2, 0.37]];
+  var DRIFT_Y = [[0.68, LOOP, 0.26], [0.32, LOOP / 3, 0.61]];
+
+  /* ── the sea ──────────────────────────────────────────────────────────
+     Every band below the horizon rides the same swell but at its own phase
+     and amplitude, so the surface undulates instead of sliding as one slab.
+     Nearer bands move more. Periods are again LOOP/n. */
+  var SEA = [
+    { id: "iceFar",   base: "",                y: [[1.6, 7.5, 0.10], [0.7, 3.75, 0.62]], x: [[2.4, 15, 0.30]] },
+    { id: "iceCrest", base: "rotate(1.69deg)", y: [[2.1, 6, 0.45], [0.9, 3.75, 0.05]],   x: [[3.0, 15, 0.72]] },
+    { id: "iceNear",  base: "",                y: [[2.7, 5, 0.80], [1.0, 3, 0.35]],      x: [[3.6, 10, 0.18]] },
+    { id: "iceFront", base: "scaleX(-1)",      y: [[3.3, 3.75, 0.20], [1.3, 6, 0.68]],   x: [[4.2, 10, 0.55]] },
+    /* rides exactly with iceFront so the seam between them never opens; it is
+       a flat block, so horizontal motion would not show anyway */
+    { id: "iceBase",  base: "",                y: [[3.3, 3.75, 0.20], [1.3, 6, 0.68]],   x: [] }
+  ];
+
+  /* Scout and his floe. The roll trails the heave by a quarter period —
+     a float tips *after* it rises, and getting that lag right is most of
+     what sells the buoyancy. */
+  var BERG = {
+    heave: [[3.4, 3.75, 0.00], [1.2, 5, 0.40]],
+    roll:  [[0.55, 3.75, 0.25], [0.20, 6, 0.70]],
+    sway:  [[1.8, 7.5, 0.15]]
+  };
+
+  /* ── chat bubble ──────────────────────────────────────────────────────
+     Pops from the tail corner with a light overshoot, then stays — holding
+     with a barely-there float and opacity breathe. */
+  var BUBBLE = {
+    in0: 0.45, in1: 1.13,
+    /* the bubble also slides up into place. Its own, longer window and a
+       plain ease-out, so the rise keeps settling after the scale pop has
+       finished — the two motions overlapping is what stops it reading as a
+       single mechanical snap. */
+    rise: 10, riseDur: 0.9
+  };
+
+  function wave(parts, t) {
+    var v = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      v += p[0] * Math.sin(TAU * (t / p[1] + p[2]));
+    }
+    return v;
+  }
+
+  function smoothstep(p) { return p * p * (3 - 2 * p); }
+
+  function easeOutBack(p, overshoot) {
+    var q = p - 1;
+    return q * q * ((overshoot + 1) * q + overshoot) + 1;
+  }
+
+  function easeOutCubic(p) {
+    var q = 1 - p;
+    return 1 - q * q * q;
+  }
+
+  var slots = [];
+  var els = document.querySelectorAll("#categories .slot");
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i];
+    var cfg = TILES[el.dataset.key];
+    if (!cfg) continue;
+    slots.push({ el: el, rot: el.querySelector(".rot"), cfg: cfg });
+  }
+
+  var bgLayer = document.getElementById("bgLayer");
+  var icebergLayer = document.getElementById("icebergLayer");
+  var bergEl = document.getElementById("scoutBerg");
+  var bubbleEl = document.querySelector(".bubble");
+
+  var sea = [];
+  for (var j = 0; j < SEA.length; j++) {
+    var band = SEA[j];
+    var bandEl = document.getElementById(band.id);
+    if (bandEl) sea.push({ el: bandEl, base: band.base, x: band.x, y: band.y });
+  }
+
+  function drawSea(t) {
+    for (var i = 0; i < sea.length; i++) {
+      var s = sea[i];
+      s.el.style.transform =
+        "translate3d(" + wave(s.x, t).toFixed(3) + "px," + wave(s.y, t).toFixed(3) + "px,0) " + s.base;
+    }
+    bergEl.style.transform =
+      "translate3d(" + wave(BERG.sway, t).toFixed(3) + "px," + wave(BERG.heave, t).toFixed(3) +
+      "px,0) rotate(" + wave(BERG.roll, t).toFixed(3) + "deg)";
+  }
+
+  /* Presence of one tile at time t: opacity, scale and a small vertical
+     offset. easeOutBack overshoots past 1, which carries the pop — and pushes
+     dy slightly negative, so the tile rides a touch past its resting spot
+     before settling. */
+  function tileEntry(t, delay) {
+    var inAt = TILE_IN + delay;
+    if (t < inAt) return { o: 0, s: 0.88, dy: 6 };
+    if (t >= inAt + TILE_IN_DUR) return { o: 1, s: 1, dy: 0 };
+
+    var p = (t - inAt) / TILE_IN_DUR;
+    var e = easeOutBack(p, 1.1);
+    return {
+      o: smoothstep(Math.min(1, p / 0.5)),
+      s: 0.88 + 0.12 * e,
+      dy: 6 * (1 - e)
+    };
+  }
+
+  function drawBubble(t) {
+    var env = 1;    // presence, 0..1
+    var scale = 1;
+
+    if (t < BUBBLE.in0) {
+      env = 0;
+      scale = 0.9;
+    } else if (t < BUBBLE.in1) {
+      var p = (t - BUBBLE.in0) / (BUBBLE.in1 - BUBBLE.in0);
+      // opacity lands well before the scale settles, so the overshoot is felt
+      // rather than watched
+      env = smoothstep(Math.min(1, p / 0.55));
+      scale = 0.9 + 0.1 * easeOutBack(p, 0.9);
+    }
+
+    /* The rise runs on its own clock rather than inside the branches above,
+       so it can still be settling while the bubble is already at full
+       opacity. */
+    var rise = BUBBLE.rise;
+    if (t >= BUBBLE.in0) {
+      var pr = (t - BUBBLE.in0) / BUBBLE.riseDur;
+      rise = pr >= 1 ? 0 : BUBBLE.rise * (1 - easeOutCubic(pr));
+    }
+
+    var floatY = 0.8 * Math.sin(TAU * (t / 7.5 + 0.2)) * env;
+    var breathe = 1 - 0.04 * (0.5 - 0.5 * Math.cos(TAU * (t / 10 + 0.1)));
+
+    bubbleEl.style.opacity = (env * breathe).toFixed(4);
+    bubbleEl.style.transform =
+      "translate3d(0," + (floatY + rise).toFixed(3) + "px,0) scale(" + scale.toFixed(4) + ")";
+  }
+
+  /* Pointer / tilt input, eased toward its target. */
+  var aim = { x: 0, y: 0 };
+  var cam = { x: 0, y: 0 };
+  var interacting = false;
+
+  function draw(t) {
+    var driftX = wave(DRIFT_X, t);
+    var driftY = wave(DRIFT_Y, t);
+
+    var tx = interacting ? aim.x : driftX;
+    var ty = interacting ? aim.y : driftY;
+
+    /* Ease toward target: slow enough that even a flick reads as a glide. */
+    cam.x += (tx - cam.x) * 0.035;
+    cam.y += (ty - cam.y) * 0.035;
+
+    for (var i = 0; i < slots.length; i++) {
+      var s = slots[i];
+      var d = s.cfg.depth;
+      var en = tileEntry(t, s.cfg.delay);
+      var px = cam.x * d * PARALLAX_X + wave(s.cfg.x, t);
+      var py = cam.y * d * PARALLAX_Y + wave(s.cfg.y, t) + en.dy;
+      s.el.style.opacity = en.o.toFixed(4);
+      s.el.style.transform = "translate3d(" + px.toFixed(3) + "px," + py.toFixed(3) + "px,0)";
+      s.rot.style.transform =
+        "rotate(calc(var(--rot) + " + wave(s.cfg.r, t).toFixed(3) + "deg)) scale(" + en.s.toFixed(4) + ")";
+    }
+
+    var sx = (cam.x * SCENERY_X).toFixed(3);
+    var sy = (cam.y * SCENERY_Y).toFixed(3);
+    bgLayer.style.transform = "translate3d(" + sx + "px," + sy + "px,0)";
+    icebergLayer.style.transform = "translate3d(" + (cam.x * SCENERY_X * 0.5).toFixed(3) + "px,0,0)";
+
+    drawSea(t);
+    drawBubble(t);
+  }
+
+  var screen = document.getElementById("screen");
+
+  screen.addEventListener("pointermove", function (e) {
+    var r = screen.getBoundingClientRect();
+    aim.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    aim.y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    interacting = true;
+  });
+  screen.addEventListener("pointerleave", function () { interacting = false; });
+
+  window.addEventListener("deviceorientation", function (e) {
+    if (e.gamma === null && e.beta === null) return;
+    aim.x = Math.max(-1, Math.min(1, (e.gamma || 0) / 30));
+    aim.y = Math.max(-1, Math.min(1, ((e.beta || 0) - 40) / 30));
+    interacting = true;
+  });
+
+  /* The clock starts at page load and never resets, so the entrances play
+     once and the page only replays on a reload. */
+  var t0 = null;
+  (function frame(now) {
+    if (t0 === null) t0 = now;
+    draw((now - t0) / 1000);
+    requestAnimationFrame(frame);
+  })(performance.now());
+})();
+</script>
+</body>
+</html>
