@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Transcript Animation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&family=Geist:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #282828;          /* neutral/neutral-black */
+    --pending: #a9a9a9;      /* neutral/neutral-medium */
+    --accent: #3e4dba;
+    --badge: #fd5a50;        /* red/red-primary */
+    --page: #1b1c22;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--page);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    font-family: "Libre Franklin", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  body.clean { background: #000; }
+  img { display: block; }
+
+  .frame { position: relative; }
+  .stage {
+    position: absolute; left: 0; top: 0;
+    width: 393px; height: 850px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    background: #e8edf2;
+  }
+
+  /* ============ Static screen (Figma 5114:3648) ============ */
+  .bg { position: absolute; left: -3px; top: 0; width: 400px; height: 945px; }
+
+  .penguin { position: absolute; left: -12px; top: 529px; width: 424px; height: 523px; }
+  .penguin .shadow { position: absolute; left: calc(50% + 4px); top: 481px; width: 524px; height: 26px; transform: translateX(-50%); }
+  .penguin .render { position: absolute; left: -18.02%; right: -18.27%; top: -17px; aspect-ratio: 1; width: auto; }
+  .penguin .render img { width: 100%; height: 100%; object-fit: cover; }
+
+  .status {
+    position: absolute; left: 0; top: 0; width: 393px;
+    display: flex; align-items: center; justify-content: center; gap: 154px;
+    padding: 21px 16px 19px;
+  }
+  .status .time {
+    flex: 1 0 0; height: 22px; padding-top: 2px; text-align: center;
+    font: 590 17px/22px -apple-system, "SF Pro Text", "SF Pro", system-ui, sans-serif; color: #000;
+  }
+  .status .levels { flex: 1 0 0; height: 22px; padding-top: 1px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+
+  .navbar { position: absolute; left: 16px; top: 62px; width: 361px; display: flex; align-items: center; gap: 8px; }
+  .navbar .right { flex: 1 0 0; display: flex; justify-content: flex-end; gap: 8px; }
+  .glass-btn {
+    position: relative; width: 40px; height: 40px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: #ffffff33; border: 1px solid #ffffff99; border-radius: 12px;
+    box-shadow: 0 1px 16px 0 #0000000d;
+  }
+  .icon24 { position: relative; width: 24px; height: 24px; }
+  .badge {
+    position: absolute; left: 17px; top: -14px;
+    height: 20px; min-width: 20px; padding: 0 4px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--badge); border: 1px solid #ffffff00; border-radius: 9999px;
+    font: 600 12px/16px "Geist", system-ui, sans-serif; color: #fafafa;
+  }
+
+  .lower-nav { position: absolute; left: 50%; top: 756px; width: 377px; transform: translateX(-50%); padding: 0 8px; display: flex; align-items: center; }
+  .mic-btn {
+    width: 60px; height: 60px; padding: 4px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fffffffa; border: 1px solid #ffffff99; border-radius: 72px;
+    box-shadow: 0 1px 16px 0 #0000000d;
+  }
+
+  .home-indicator { position: absolute; left: calc(50% - 0.5px); bottom: 8px; width: 134px; height: 5px; transform: translateX(-50%); background: #0000001a; border-radius: 100px; }
+
+  /* ============ Animated headline ============ */
+  .headline {
+    position: absolute; left: 32px; top: 130px;
+    font-weight: 700; font-size: 31px; line-height: 46.5px;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .w { display: inline-block; position: relative; will-change: transform, filter; }
+  .w.hl { padding: 0 7px; line-height: 38px; }
+  .w.hl.first { margin-left: -7px; }
+  .w .bg-pill {
+    position: absolute; left: 0; right: -2px; top: 3.5px; bottom: -3.5px;
+    background: var(--accent); border-radius: 8px;
+    transform-origin: 0 50%; transform: scaleX(0);
+  }
+  .w .tx { position: relative; }
+
+  .cursor {
+    position: absolute; left: 0; top: 0;
+    width: 3px; height: 34px; border-radius: 2px;
+    background: var(--accent);
+    opacity: 0;
+  }
+
+  /* ============ Thought bubble (Figma 5114:3661) ============ */
+  .thought {
+    position: absolute; left: 259px; top: 505px;
+    width: 107px; height: 64px;
+    transform-origin: 3.6px 60.5px;             /* the small tail dot */
+    opacity: 0;
+  }
+  .thought img { position: absolute; left: 0; top: 0; }
+  /* white backing + dots sit behind the three holes in the SVG */
+  .thought .backing { position: absolute; left: 24px; top: 15px; width: 66px; height: 28px; background: #fff; }
+  .thought .dot {
+    position: absolute; width: 14.2px; height: 14.2px; margin: -7.1px 0 0 -7.1px;
+    border-radius: 50%; background: #ccc;
+  }
+
+  /* ============ Controls (outside the phone) ============ */
+  .controls {
+    display: flex; align-items: center; gap: 10px;
+    color: #c9cbd6; font: 500 13px/1 system-ui, sans-serif;
+  }
+  .controls button {
+    background: #2b2d36; color: #e8e9f0; border: 1px solid #3a3d49;
+    border-radius: 8px; padding: 8px 12px; font: inherit; cursor: pointer;
+  }
+  .controls button:hover { background: #343745; }
+  .controls input[type=range] { width: 220px; accent-color: #7d86e0; }
+  .controls .time { width: 44px; font-variant-numeric: tabular-nums; text-align: right; }
+  body.clean .controls { display: none; }
+</style>
+</head>
+<body>
+  <div class="frame" id="frame">
+    <div class="stage" id="stage">
+      <!-- static screen -->
+      <img class="bg" src="assets/background.svg" alt="">
+      <div class="penguin">
+        <img class="shadow" src="assets/penguin-shadow.svg" alt="">
+        <div class="render"><img src="assets/penguin.png" alt=""></div>
+      </div>
+      <div class="status">
+        <div class="time">9:41</div>
+        <div class="levels">
+          <img src="assets/cellular.svg" width="19.2" height="12.226" alt="">
+          <img src="assets/wifi.svg" width="17.142" height="12.328" alt="">
+          <img src="assets/battery.svg" width="27.328" height="13" alt="">
+        </div>
+      </div>
+      <div class="navbar">
+        <div class="glass-btn"><img class="icon24" src="assets/menu.svg" alt=""></div>
+        <div class="right">
+          <div class="glass-btn"><div class="icon24"><img src="assets/bell.svg" width="24" height="24" alt=""><span class="badge">4</span></div></div>
+          <div class="glass-btn"><div class="icon24"><img src="assets/cart.svg" width="24" height="24" alt=""><span class="badge">1</span></div></div>
+        </div>
+      </div>
+      <div class="lower-nav">
+        <div class="mic-btn"><img src="assets/microphone-off.svg" width="32" height="32" alt=""></div>
+      </div>
+      <div class="home-indicator"></div>
+
+      <!-- animated layers -->
+      <div class="headline" id="headline"></div>
+      <div class="cursor" id="cursor"></div>
+      <div class="thought" id="thought">
+        <div class="backing"></div>
+        <div class="dot" style="left: 35.6px; top: 28.45px"></div>
+        <div class="dot" style="left: 57.0px; top: 28.44px"></div>
+        <div class="dot" style="left: 78.5px; top: 28.45px"></div>
+        <img src="assets/thought-bubble.svg" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="play">Pause</button>
+    <button id="restart">Restart</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0">
+    <span class="time" id="time">0.0s</span>
+    <span style="opacity:.6">Space pause · R restart · H hide controls</span>
+  </div>
+
+<script>
+/* ============================================================
+   Everything is a pure function of time `t` (ms), so it can be
+   scrubbed, paused, and recorded frame-accurately.
+   ============================================================ */
+
+// ---- Script: [text, gap before this word (ms), highlight?, line break before?]
+const WORDS = [
+  ["You’re",   0,   false, false],
+  ["going",    260, false, false],
+  ["camping",  300, true,  false],
+  ["in",       560, false, true ],
+  ["late",     200, false, false],
+  ["October",  250, false, false],
+  ["and",      330, false, false],
+  ["need",     480, false, true ],
+  ["gear",     260, true,  false],
+  ["for",      320, false, false],
+  ["cold,",    230, true,  false],
+  ["wet",      560, true,  true ],
+  ["weather.", 280, false, false],
+];
+
+// ---- Timing (ms)
+const T = {
+  bubbleIn: 250,     // bubble fades in and pops
+  cursorIn: 650,     // cursor fades in and starts blinking
+  firstWord: 1500,   // first word arrives
+  wordIn: 520,       // word blur/rise duration
+  reveal: 380,       // left-to-right reveal; the cursor rides its leading edge
+  darkenDelay: 620,  // word stays gray this long behind the cursor
+  darken: 750,
+  hlDelay: 780,      // highlight sweep starts after arrival
+  hlSweep: 620,
+  loop: 11000,
+};
+
+// ---- Easing
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, start, dur) => clamp((t - start) / dur);
+const lerp = (a, b, k) => a + (b - a) * k;
+const outQuint = x => 1 - Math.pow(1 - x, 5);
+const outExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const outCubic = x => 1 - Math.pow(1 - x, 3);
+const inCubic = x => x * x * x;
+const inOutCubic = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const inOutSine = x => -(Math.cos(Math.PI * x) - 1) / 2;
+const outBack = (x, s = 1.5) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+
+// Colors: pending gray → ink, and ink → white on highlights
+const PENDING = [169, 169, 169], INK = [40, 40, 40], WHITE = [255, 255, 255];
+const mix = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k)));
+
+// ---- Build DOM
+const headline = document.getElementById('headline');
+const cursor = document.getElementById('cursor');
+const thought = document.getElementById('thought');
+const dots = [...thought.querySelectorAll('.dot')];
+
+let at = T.firstWord;
+const words = WORDS.map(([text, gap, hl, br], i) => {
+  at += i === 0 ? 0 : gap;
+  if (br) headline.appendChild(document.createElement('br'));
+  else if (i > 0) headline.appendChild(document.createTextNode(' '));
+  const el = document.createElement('span');
+  el.className = 'w' + (hl ? ' hl' : '') + (hl && (br || i === 0) ? ' first' : '');
+  el.innerHTML = (hl ? '<span class="bg-pill"></span>' : '') + `<span class="tx">${text}</span>`;
+  headline.appendChild(el);
+  return { el, tx: el.querySelector('.tx'), bg: el.querySelector('.bg-pill'), hl, at };
+});
+const lastAt = words[words.length - 1].at;
+const listenEnd = lastAt + 700;              // typing dots settle
+const bubbleOut = lastAt + 1500;             // bubble leaves after the dots settle
+const cursorOut = lastAt + 2700;             // cursor blinks a few times, then fades
+
+// ---- Layout measurements (after fonts load)
+let pos = [];      // cursor target after each word
+let startPos;      // cursor before the first word
+function measure() {
+  const base = headline.getBoundingClientRect();
+  const s = scale;
+  pos = words.map(w => {
+    const r = w.tx.getBoundingClientRect();
+    return {
+      x: (r.right - base.left) / s + 32 + 3,
+      x0: (r.left - base.left) / s + 32 - 1,   // start of the word (used after a line break)
+      y: (r.top - base.top) / s + 130 + (r.height / s - 34) / 2 + 1,
+    };
+  });
+  const r0 = words[0].tx.getBoundingClientRect();
+  startPos = { x: (r0.left - base.left) / s + 32 - 1, y: pos[0].y };
+}
+
+// ---- Render a frame at time t
+function render(t) {
+  // Headline words
+  for (const w of words) {
+    const a = outQuint(prog(t, w.at, T.wordIn));
+    const d = inOutCubic(prog(t, w.at + T.darkenDelay, T.darken));
+    w.el.style.opacity = a > 0 ? 1 : 0;
+    w.el.style.transform = `translate3d(0, ${(1 - a) * 9}px, 0)`;
+    w.el.style.filter = a < 1 ? `blur(${(1 - a) * 5}px)` : 'none';
+    // soft left-to-right wipe, in step with the cursor
+    const lead = outCubic(prog(t, w.at, T.reveal));          // same curve as the cursor
+    const tail = outCubic(prog(t, w.at, T.reveal * 1.6));    // soft trailing edge catches up
+    const solid = tail * 135 - 35;
+    const clear = Math.max(lead * 100 + 2, solid + 12);
+    const mask = tail >= 1 ? 'none' : `linear-gradient(90deg, #000 ${solid}%, transparent ${clear}%)`;
+    w.el.style.webkitMaskImage = w.el.style.maskImage = mask;
+    let c = mix(PENDING, INK, d);
+    if (w.hl) {
+      const h = outExpo(prog(t, w.at + T.hlDelay, T.hlSweep));
+      w.bg.style.transform = `scaleX(${h})`;
+      w.bg.style.opacity = h > 0 ? 1 : 0;
+      c = mix(c, WHITE, inOutCubic(prog(t, w.at + T.hlDelay + 60, 360)));
+    }
+    w.tx.style.color = `rgb(${c})`;
+  }
+
+  // Cursor position: glides to the end of the newest word
+  let idx = -1;
+  for (let i = 0; i < words.length; i++) if (t >= words[i].at) idx = i;
+  let cx, cy, jump = 1;
+  if (idx < 0) { cx = startPos.x; cy = startPos.y; }
+  else {
+    const from = idx === 0 ? startPos : pos[idx - 1];
+    const to = pos[idx];
+    const m = outCubic(prog(t, words[idx].at, T.reveal));
+    if (Math.abs(from.y - to.y) > 4) {           // new line: reappear at the word start, with a quick fade-in
+      cx = lerp(to.x0, to.x, m); cy = to.y;
+      jump = outCubic(prog(t, words[idx].at, 140));
+    } else { cx = lerp(from.x, to.x, m); cy = to.y; }
+  }
+  // Cursor visibility: solid while typing, blinking while idle
+  const typing = idx >= 0 && t < lastAt + 450;
+  let blink = 1;
+  if (!typing) {
+    const ref = idx < 0 ? T.cursorIn : lastAt + 450;
+    const ph = ((t - ref) % 1060) / 1060;
+    blink = inOutSine(ph < 0.5 ? clamp(1 - (ph - 0.42) / 0.08) : clamp((ph - 0.92) / 0.08));
+  }
+  const cIn = outCubic(prog(t, T.cursorIn, 250));
+  const cOut = 1 - prog(t, cursorOut, 300);
+  cursor.style.opacity = cIn * cOut * blink * jump;
+  cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+
+  // Thought bubble: quick fade-in with a springy pop (anchored at the tail), quick shrink-fade out
+  const bi = prog(t, T.bubbleIn, 420);
+  const bo = prog(t, bubbleOut, 260);
+  const sc = bo > 0 ? lerp(1, 0.85, inCubic(bo)) : lerp(0.55, 1, outBack(bi, 2.2));
+  const float = Math.sin((t - T.bubbleIn) * 0.0024) * 1.6;
+  thought.style.opacity = outCubic(prog(t, T.bubbleIn, 140)) * (1 - outCubic(bo));
+  thought.style.transform = `translate3d(0, ${float}px, 0) scale(${sc})`;
+
+  // Typing dots, iMessage-style: each dot swells and darkens in a rolling wave.
+  // At rest they're the design's flat #ccc dots.
+  const active = outCubic(prog(t, T.bubbleIn + 450, 350)) * (1 - inOutCubic(prog(t, listenEnd, 450)));
+  dots.forEach((d, k) => {
+    const ph = ((((t - T.bubbleIn - k * 200) % 1200) + 1200) % 1200) / 1200;
+    const v = ph < 0.62 ? Math.sin(Math.PI * ph / 0.62) ** 2 : 0;  // 0 → 1 → 0, then a short rest
+    const scaleDot = lerp(1, lerp(0.74, 1, v), active);
+    const g = Math.round(lerp(204, lerp(196, 138, v), active));
+    d.style.transform = `scale(${scaleDot})`;
+    d.style.background = `rgb(${g}, ${g}, ${g + (active * v * 5) | 0})`;
+  });
+
+  // Loop fade-out of the headline
+  headline.style.opacity = 1 - inOutCubic(prog(t, T.loop - 650, 550));
+}
+
+// ---- Playback
+const params = new URLSearchParams(location.search);
+if (params.has('clean')) document.body.classList.add('clean');
+const LOOP = params.get('loop') !== '0';
+
+const stage = document.getElementById('stage');
+const frame = document.getElementById('frame');
+let scale = 1;
+function fit() {
+  const ctrl = document.body.classList.contains('clean') ? 0 : 70;
+  scale = Math.min((innerHeight - 32 - ctrl) / 850, (innerWidth - 32) / 393);
+  stage.style.transform = `scale(${scale})`;
+  frame.style.width = 393 * scale + 'px';
+  frame.style.height = 850 * scale + 'px';
+}
+
+let playing = true, t = 0, last = null;
+const scrub = document.getElementById('scrub');
+const timeEl = document.getElementById('time');
+const playBtn = document.getElementById('play');
+function tick(now) {
+  if (last !== null && playing) {
+    t += now - last;
+    if (t >= T.loop) t = LOOP ? t % T.loop : T.loop - 1;
+  }
+  last = now;
+  render(t);
+  scrub.value = Math.round(t / T.loop * 1000);
+  timeEl.textContent = (t / 1000).toFixed(1) + 's';
+  requestAnimationFrame(tick);
+}
+
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; };
+document.getElementById('restart').onclick = () => { t = 0; playing = true; playBtn.textContent = 'Pause'; };
+scrub.oninput = () => { t = scrub.value / 1000 * T.loop; playing = false; playBtn.textContent = 'Play'; };
+addEventListener('keydown', e => {
+  if (e.key === 'h' || e.key === 'H') { document.body.classList.toggle('clean'); fit(); measure(); }
+  if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+  if (e.key === 'r' || e.key === 'R') document.getElementById('restart').click();
+});
+addEventListener('resize', () => { fit(); measure(); });
+
+fit();
+document.fonts.ready.then(() => { measure(); requestAnimationFrame(tick); });
+</script>
+</body>
+</html>
