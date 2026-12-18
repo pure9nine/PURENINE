@@ -2672,6 +2672,12 @@ html.is-preloading {
 .btn--green:focus-visible {
   background: #fff;
 }
+/* Green button on a white background: goes black on hover (Archived Projects) */
+.btn--green.btn--to-black:hover,
+.btn--green.btn--to-black:focus-visible {
+  background: var(--c-text);
+  color: #fff;
+}
 /* A button that also fades in keeps its smooth hover colours */
 .js .btn[data-reveal] {
   transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-out), background-color 0.3s ease, color 0.3s ease;
@@ -2834,4 +2840,117 @@ html.is-preloading {
     padding-top: 32px;
     font-size: 16px;
   }
+}
+
+/* ---------- Safari: no scroll reveals ----------
+   Desktop Safari (class set in every page's head) shows everything at once: no fades
+   or slide-ins on the homepage below the ring, on the inner pages, or in the footer.
+   Only the homepage hero's own build-in (inside .hero) is left alone. */
+.js.is-safari [data-reveal]:not(.hero *),
+.js.is-safari [data-split]:not(.hero *) .split-word {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* ==========================================================================
+   Archive page (Pinterest-style board)
+   ========================================================================== */
+.archive-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-top: 136px;
+  padding-bottom: 64px;
+  text-align: center;
+}
+/* Same look as the homepage About headline + subtext (56 / 52 tablet / 28 phone) */
+.archive-hero__title.t-h3 {
+  width: min(850px, calc(100vw - var(--gutter) * 2));
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.archive-hero__sub {
+  max-width: 640px;
+  color: #777777;
+}
+.archive {
+  padding-bottom: 160px;
+}
+/* 5 columns, tiles stack under each other at their own height */
+.archive__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  column-count: 5;
+  column-gap: 16px;
+}
+/* Filled by a small script: real columns, tiles go in the shortest one, so all columns start on the same line */
+.archive__grid.is-masonry {
+  display: flex;
+  align-items: flex-start;
+  column-count: auto;
+  gap: 16px;
+}
+.archive__col {
+  flex: 1 1 0;
+  min-width: 0;
+  list-style: none;
+}
+.archive__col-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.archive__item {
+  break-inside: avoid;
+  margin: 0 0 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--c-surface);
+  aspect-ratio: var(--ar);
+  position: relative;
+}
+/* 10% black border, drawn over the image so it never gets covered */
+.archive__item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+}
+.archive__item picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.archive__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.js .archive__item img {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.js .archive__item.is-loaded img {
+  opacity: 1;
+}
+@media (max-width: 1199.98px) {
+  .archive-hero { padding-top: 112px; }
+  .archive-hero__title.t-h3 { font-size: 52px; }
+  .archive__grid { column-count: 3; }
+}
+@media (max-width: 809.98px) {
+  .archive-hero { padding-top: 104px; padding-bottom: 40px; align-items: flex-start; text-align: left; }
+  .archive-hero__title.t-h3 { font-size: 28px; line-height: 1.15; }
+  .archive-hero__sub { font-size: 16px; }
+  .archive__grid { column-count: 2; column-gap: 10px; }
+  .archive__grid.is-masonry { gap: 10px; }
+  .archive__item { margin-bottom: 10px; border-radius: 12px; }
+  .archive { padding-bottom: 96px; }
 }

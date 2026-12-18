@@ -72,8 +72,8 @@
   <link rel="preload" href="assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/InterDisplay-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ChivoMono-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=430">
-  <link rel="stylesheet" href="css/style.css?v=430">
+  <link rel="stylesheet" href="css/fonts.css?v=435">
+  <link rel="stylesheet" href="css/style.css?v=435">
   <script>
     (function (d, n) {
       d.classList.add('js');
@@ -93,6 +93,9 @@
       var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && n.maxTouchPoints > 1);
       var blink = (n.userAgentData && n.userAgentData.brands && n.userAgentData.brands.some(function (b) { return /Chromium/.test(b.brand); })) || /Chrome\//.test(ua);
       if (blink && !ios) d.classList.add('is-blink');
+      // Desktop Safari: everything below the ring / on inner pages is shown at once, no reveal animations
+      // (scroll was choppy while they ran). Not iOS, not Chrome-engine browsers.
+      if (!blink && !ios && /Safari\//.test(ua)) d.classList.add('is-safari');
     })(document.documentElement, navigator);
   </script>
 </head>
@@ -214,6 +217,6 @@
     <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
   </div>
 
-  <script src="js/main.js?v=430" defer></script>
+  <script src="js/main.js?v=435" defer></script>
 </body>
 </html>

@@ -500,7 +500,8 @@
   /* ---------- Count-up numbers ---------- */
   function initCounters() {
     var nums = doc.querySelectorAll('[data-count]');
-    if (!nums.length || reduceMotion || !('IntersectionObserver' in window)) return;
+    // Safari shows the final numbers at once (see "Safari: no scroll reveals" in the CSS)
+    if (!nums.length || reduceMotion || root.classList.contains('is-safari') || !('IntersectionObserver' in window)) return;
 
     function run(el) {
       var target = parseInt(el.getAttribute('data-count'), 10);
