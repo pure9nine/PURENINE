@@ -54,8 +54,8 @@
   <link rel="preload" href="assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/InterDisplay-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ChivoMono-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=435">
-  <link rel="stylesheet" href="css/style.css?v=435">
+  <link rel="stylesheet" href="css/fonts.css?v=440">
+  <link rel="stylesheet" href="css/style.css?v=440">
   <script>
     (function (d, n) {
       d.classList.add('js');
@@ -579,6 +579,32 @@
               <p class="t-body">Listeners on the app every month</p>
             </li>
           </ul>
+
+          <!-- Recent features: phone videos that play on rollover (initFeatureVideos).
+               Add one: copy a <li class="feature">, drop the MP4 (750x1624) in videos/ and a 750x1624 thumb in portfolio/audiomack/. Middle card sits 40px lower. -->
+          <ul class="features" aria-label="Recent Audiomack features">
+            <li class="feature" data-reveal>
+              <div class="feature__screen">
+                <video src="videos/audiomack-homepage-flow.mp4" width="750" height="1624" muted loop playsinline preload="none" aria-label="Audiomack homepage flow"></video>
+                <picture class="feature__thumb"><source srcset="portfolio/audiomack/feature-homepage.avif" type="image/avif"><img src="portfolio/audiomack/feature-homepage.jpg" width="750" height="1624" loading="lazy" alt="Audiomack homepage flow"></picture>
+                <img class="feature__play" src="assets/icons/btn-play.svg" alt="" width="64" height="64">
+              </div>
+            </li>
+            <li class="feature" data-reveal style="--delay:.08s">
+              <div class="feature__screen">
+                <video src="videos/audiomack-creator-onboarding-flow.mp4" width="750" height="1624" muted loop playsinline preload="none" aria-label="Audiomack creator onboarding flow"></video>
+                <picture class="feature__thumb"><source srcset="portfolio/audiomack/feature-onboarding.avif" type="image/avif"><img src="portfolio/audiomack/feature-onboarding.jpg" width="750" height="1624" loading="lazy" alt="Audiomack creator onboarding flow"></picture>
+                <img class="feature__play" src="assets/icons/btn-play.svg" alt="" width="64" height="64">
+              </div>
+            </li>
+            <li class="feature" data-reveal style="--delay:.16s">
+              <div class="feature__screen">
+                <video src="videos/audiomack-discover-flow.mp4" width="750" height="1624" muted loop playsinline preload="none" aria-label="Audiomack discover flow"></video>
+                <picture class="feature__thumb"><source srcset="portfolio/audiomack/feature-discover.avif" type="image/avif"><img src="portfolio/audiomack/feature-discover.jpg" width="750" height="1624" loading="lazy" alt="Audiomack discover flow"></picture>
+                <img class="feature__play" src="assets/icons/btn-play.svg" alt="" width="64" height="64">
+              </div>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
@@ -755,6 +781,6 @@
   </div>
 
   <script type="application/json" id="work-data">[{"t":"Activision","s":"portfolio/ring/600x750_activision.jpg"},{"t":"Activision","s":"portfolio/ring/600x750_activision_2.jpg"},{"t":"Adobe","s":"portfolio/ring/600x750_adobe.jpg"},{"t":"Angel Health","s":"portfolio/ring/600x750_angelhealth.jpg"},{"t":"Audiomack","s":"portfolio/ring/600x750_audiomack.jpg"},{"t":"CenterCheck","s":"portfolio/ring/600x750_centercheck.jpg"},{"t":"Disney","s":"portfolio/ring/600x750_disney.jpg"},{"t":"DJBooth","s":"portfolio/ring/600x750_djbooth.jpg"},{"t":"Earthright","s":"portfolio/ring/600x750_earthright.jpg"},{"t":"Fantasy Football App","s":"portfolio/ring/600x750_fl.jpg"},{"t":"Fortnite","s":"portfolio/ring/600x750_fortnite_2.jpg"},{"t":"G4TV","s":"portfolio/ring/600x750_g4tv.jpg"},{"t":"Grublr","s":"portfolio/ring/600x750_grublr.jpg"},{"t":"History","s":"portfolio/ring/600x750_history.jpg"},{"t":"HubSpot","s":"portfolio/ring/600x750_hubspot.jpg"},{"t":"Marvel","s":"portfolio/ring/600x750_marvel.jpg"},{"t":"Marvel S.H.I.E.L.D.","s":"portfolio/ring/600x750_marvel_shield.jpg"},{"t":"Midjourney Mondays","s":"portfolio/ring/600x750_mjm.jpg"},{"t":"MLB","s":"portfolio/ring/600x750_mlb.jpg"},{"t":"NBA","s":"portfolio/ring/600x750_nba_2.jpg"},{"t":"Percept","s":"portfolio/ring/600x750_percept.jpg"},{"t":"PGA Tour","s":"portfolio/ring/600x750_pgatour.jpg"},{"t":"Playlists","s":"portfolio/ring/600x750_playlists.jpg"},{"t":"Riddd","s":"portfolio/ring/600x750_riddd.jpg"},{"t":"School of Rock","s":"portfolio/ring/600x750_sor.jpg"},{"t":"The Smurfs","s":"portfolio/ring/600x750_smurfs.jpg"},{"t":"Toast","s":"portfolio/ring/600x750_toast_2.jpg"},{"t":"Warlock","s":"portfolio/ring/600x750_warlock.jpg"}]</script>
-  <script src="js/main.js?v=435" defer></script>
+  <script src="js/main.js?v=440" defer></script>
 </body>
 </html>

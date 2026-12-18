@@ -571,6 +571,50 @@
     setInterval(next, 3000);
   }
 
+  /* ---------- Recent features: videos play on rollover (touch: tap to play/pause) ---------- */
+  function initFeatureVideos() {
+    var cards = doc.querySelectorAll('.feature__screen');
+    if (!cards.length) return;
+    var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+
+    function play(v) {
+      v.parentNode.classList.add('is-playing');
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    function stop(v) {
+      v.parentNode.classList.remove('is-playing');
+      v.pause();
+      try { v.currentTime = 0; } catch (e) {}
+    }
+
+    Array.prototype.forEach.call(cards, function (card) {
+      var v = card.querySelector('video');
+      if (!v) return;
+      if (canHover) {
+        card.addEventListener('mouseenter', function () { play(v); });
+        card.addEventListener('mouseleave', function () { stop(v); });
+      } else {
+        card.addEventListener('click', function () {
+          if (v.paused) play(v); else stop(v);
+        });
+      }
+    });
+
+    // Never keep one running once it has scrolled away
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) stop(e.target);
+        });
+      });
+      Array.prototype.forEach.call(cards, function (card) {
+        var v = card.querySelector('video');
+        if (v) io.observe(v);
+      });
+    }
+  }
+
   /* ---------- Services: hovering, tapping or tabbing to a row opens it ---------- */
   function initServices() {
     var box = doc.querySelector('[data-services]');
@@ -786,6 +830,7 @@
   initPreloader(function () { setTimeout(initReveal, 250); });
   initCounters();
   initReel();
+  initFeatureVideos();
   initServices();
   initContactForm();
   initNotes();
