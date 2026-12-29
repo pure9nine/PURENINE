@@ -2952,12 +2952,12 @@ html.is-preloading {
 .archive {
   padding-bottom: 160px;
 }
-/* 5 columns, tiles stack under each other at their own height */
+/* 6 columns, tiles stack under each other at their own height */
 .archive__grid {
   list-style: none;
   margin: 0;
   padding: 0;
-  column-count: 5;
+  column-count: 6;
   column-gap: 16px;
 }
 /* Filled by a small script: real columns, tiles go in the shortest one, so all columns start on the same line */

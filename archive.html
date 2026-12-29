@@ -55,8 +55,8 @@
   <link rel="preload" href="assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/InterDisplay-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ChivoMono-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=440">
-  <link rel="stylesheet" href="css/style.css?v=440">
+  <link rel="stylesheet" href="css/fonts.css?v=441">
+  <link rel="stylesheet" href="css/style.css?v=441">
   <script>
     (function (d, n) {
       d.classList.add('js');
@@ -368,7 +368,7 @@
           if (imgs[i].complete && imgs[i].naturalWidth) done(imgs[i]);
           else imgs[i].addEventListener('load', function () { done(this); });
         }
-        function count() { var w = window.innerWidth; return w >= 1200 ? 5 : (w >= 810 ? 3 : 2); }
+        function count() { var w = window.innerWidth; return w >= 1200 ? 6 : (w >= 810 ? 3 : 2); }
         var cols = 0;
         function layout() {
           var n = count();
@@ -420,6 +420,6 @@
     <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
   </div>
 
-  <script src="js/main.js?v=440" defer></script>
+  <script src="js/main.js?v=441" defer></script>
 </body>
 </html>
