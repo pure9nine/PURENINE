@@ -2938,6 +2938,10 @@ html.is-preloading {
   padding-bottom: 64px;
   text-align: center;
 }
+/* The header gap is already 24px, so the label needs no pull-in */
+.archive-hero .pill {
+  margin-bottom: 0;
+}
 /* Same look as the homepage About headline + subtext (56 / 52 tablet / 28 phone) */
 .archive-hero__title.t-h3 {
   width: min(780px, calc(100vw - var(--gutter) * 2));
@@ -3020,6 +3024,7 @@ html.is-preloading {
 }
 @media (max-width: 809.98px) {
   .archive-hero { padding-top: 104px; padding-bottom: 40px; align-items: flex-start; text-align: left; }
+  .archive-hero .pill { align-self: flex-start; }
   .archive-hero__title.t-h3 { font-size: 28px; line-height: 1.15; }
   .archive-hero__sub { font-size: 16px; }
   .archive__grid { column-count: 2; column-gap: 10px; }
