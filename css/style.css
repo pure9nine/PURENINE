@@ -3032,3 +3032,215 @@ html.is-preloading {
   .archive__item { margin-bottom: 10px; border-radius: 12px; }
   .archive { padding-bottom: 96px; }
 }
+
+/* ==========================================================================
+   Look & Feel playlist links (lookandfeel.html)
+   Mobile first: the base rules are the phone layout, the queries below widen it.
+   ========================================================================== */
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 96px 16px 80px; /* clears the fixed header */
+}
+.links__cover {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: min(240px, 100%); /* small enough that all four links fit a 375x812 phone */
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #131313;
+}
+.links__cover img,
+.links__intro {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The finished cover waits under the intro video and fades in as it ends */
+.js .links__cover img {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.js .links__cover.is-done img {
+  opacity: 1;
+}
+.links__intro {
+  display: none;
+  pointer-events: none;
+}
+.js .links__intro {
+  display: block;
+  transition: opacity 0.4s ease 0.3s;
+}
+.js .links__cover.is-done .links__intro {
+  opacity: 0;
+}
+.links__cover picture {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.links__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+/* Headline + subtext are the homepage hero's own classes (.hero__lead / .hero__sub), so
+   they always match it; only the phone alignment differs (centered here, like the cover) */
+.links__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.links .hero__lead,
+.links .hero__sub {
+  margin-inline: auto;
+  text-align: center;
+}
+/* Social icons: 26px glyphs in 48px tap areas; the negative margins take the
+   invisible part of the tap area back out of the spacing */
+.links__social {
+  display: flex;
+  justify-content: center;
+  margin: -15px 0 -11px;
+  padding: 0;
+  list-style: none;
+}
+.links__social a {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  transition: color 0.3s ease;
+}
+.links__social svg {
+  width: 26px;
+  height: 26px;
+}
+.links__social a:hover,
+.links__social a:focus-visible {
+  color: #ceeb21;
+}
+.links .hero__sub {
+  margin-top: -16px; /* 8px under the headline */
+}
+.links__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.links__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 20px 0 10px;
+  border-radius: 20px;
+  background: var(--c-surface);
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+/* The official app icons (from the App Store), with the same 10% black edge as the archive tiles */
+.links__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+.links__name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.links__row:focus-visible {
+  background: #ceeb21;
+  color: var(--c-text);
+}
+/* Hover only where there is a real pointer, so a tapped row doesn't stay green on phones */
+@media (hover: hover) {
+  .links__row:hover {
+    background: #ceeb21;
+    color: var(--c-text);
+  }
+}
+.links__row:active {
+  transform: scale(0.98);
+}
+/* The right side fades in with a very small rise, top to bottom, once the loader lifts
+   (.is-ready, set in main.js). Not the site's data-reveal: that one waits until an item is
+   clear of the bottom 8% of the screen, which would hide the last links on phones.
+   Runs in desktop Safari too: it plays once on load, like the homepage hero, never on scroll. */
+.js .links [data-rise] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.js.is-ready .links [data-rise] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.9s ease, transform 1.1s var(--ease-out);
+  transition-delay: var(--delay, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .links [data-rise] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Tablet: one centered 520px column (from 600px, not the usual 810px, or the cover gets too tall) */
+@media (min-width: 600px) {
+  .links {
+    gap: 40px;
+    width: 520px;
+    margin-inline: auto;
+    padding: 112px 0 160px;
+  }
+  .links__cover {
+    width: 100%;
+    border-radius: 32px;
+  }
+  .links__panel {
+    gap: 32px;
+  }
+  .links__head {
+    gap: 32px;
+  }
+  .links .hero__sub {
+    margin-top: -24px; /* still 8px */
+  }
+  .links__social {
+    margin-top: -19px;
+  }
+}
+/* Desktop: cover left, links right */
+@media (min-width: 1200px) {
+  .links {
+    flex-direction: row;
+    align-items: center;
+    gap: 96px;
+    width: 1136px;
+    padding: 136px 0 160px;
+  }
+  .links__cover {
+    width: 560px;
+    border-radius: 40px;
+  }
+  .links__panel {
+    flex: 1;
+  }
+}

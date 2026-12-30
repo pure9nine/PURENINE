@@ -827,7 +827,15 @@
   initRing();
   // Scroll reveals start as the preloader lifts, so the hero animates in on cue
   initPageTransition();
-  initPreloader(function () { setTimeout(initReveal, 250); });
+  initPreloader(function () {
+    setTimeout(initReveal, 250);
+    // Look & Feel page: tell its cover video and right side to start. If the loader
+    // ran (it is still in the page here), wait until it has mostly slid away.
+    setTimeout(function () {
+      root.classList.add('is-ready');
+      doc.dispatchEvent(new CustomEvent('pn:ready'));
+    }, doc.querySelector('.preloader') ? 500 : 0);
+  });
   initCounters();
   initReel();
   initFeatureVideos();
